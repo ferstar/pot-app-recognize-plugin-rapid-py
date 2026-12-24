@@ -30,6 +30,18 @@
 
 > 如果你把所有模型都尝试一遍的话，请注意你的硬盘空间，大概会吃掉 6~7G。如无必要，不建议尝试`PyTorch`模型。
 
+## 常见问题排查
+
+### 报错 `No such file or directory (os error 2)`
+
+插件的实际调用链是：Pot 加载 `main.js`，`main.js` 再执行 `uv run --group <引擎> <插件目录>/main.py`（见 `main.js` 中的 `run('uv', ...)`）。出现这个报错时，通常是 Pot 运行时找不到 `uv` 命令本身，而不是模型或 Python 依赖出了问题。
+
+按下面的顺序检查一般可以定位：
+
+1. 新开一个终端，确认 `uv --version` 有正常输出；Windows 可用 `where uv`，macOS/Linux 可用 `which uv`，确认 uv 所在目录确实在 PATH 中。
+2. 如果 Pot 是在安装 uv 之前启动的，请完全退出 Pot 再重新打开：进程只在启动那一刻读取一次 PATH，装好 uv 之后对已在运行的 Pot 不会自动生效。
+3. 以上都没问题的话，首次识别比较慢是正常现象——uv 需要先按 `pyproject.toml` 与 `uv.lock` 准备好运行环境，然后才会下载模型（参见上文注意事项）。
+
 ## 鸣谢
 
 1. https://github.com/pot-app/pot-desktop
