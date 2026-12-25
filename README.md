@@ -34,13 +34,15 @@
 
 ### 报错 `No such file or directory (os error 2)`
 
-插件的实际调用链是：Pot 加载 `main.js`，`main.js` 再执行 `uv run --group <引擎> <插件目录>/main.py`（见 `main.js` 中的 `run('uv', ...)`）。出现这个报错时，通常是 Pot 运行时找不到 `uv` 命令本身，而不是模型或 Python 依赖出了问题。
+插件的实际调用链是：Pot 加载 `main.js`，再通过 `uv run --group <依赖组> <插件目录>/main.py ...` 执行识别。依赖组由所选引擎和后端决定。这个报错可能是 Pot 进程找不到 `uv` 可执行文件，也可能是插件工作目录不存在，并不一定是 Python 路径或模型依赖的问题。
 
-按下面的顺序检查一般可以定位：
+按下面的顺序排查：
 
-1. 新开一个终端，确认 `uv --version` 有正常输出；Windows 可用 `where uv`，macOS/Linux 可用 `which uv`，确认 uv 所在目录确实在 PATH 中。
-2. 如果 Pot 是在安装 uv 之前启动的，请完全退出 Pot 再重新打开：进程只在启动那一刻读取一次 PATH，装好 uv 之后对已在运行的 Pot 不会自动生效。
-3. 以上都没问题的话，首次识别比较慢是正常现象——uv 需要先按 `pyproject.toml` 与 `uv.lock` 准备好运行环境，然后才会下载模型（参见上文注意事项）。
+1. 新开一个终端，执行 `uv --version`；Windows 用 `where.exe uv`，macOS/Linux 用 `command -v uv`，确认终端能找到 uv。终端和 Pot 的启动环境可能使用不同的 PATH。
+2. 安装 uv 或调整 PATH 后，完全退出 Pot 再重新打开并尝试识别。如果仍报错，请检查 Pot 启动时的 PATH 是否包含 uv 所在目录。
+3. 检查已安装的插件目录及其中的 `main.py` 是否仍然存在。如果还无法定位，请提供操作系统、Pot 版本、uv 的安装方式及 Pot 的启动方式。
+
+首次成功启动 uv 后，准备 Python 环境和下载模型可能较慢（参见上文注意事项）；这与启动时的 `os error 2` 是不同的问题。
 
 ## 鸣谢
 
