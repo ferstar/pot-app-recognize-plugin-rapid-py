@@ -40,6 +40,11 @@
         "PP-OCRv5": "PP-OCRv5",
         "PP-OCRv4": "PP-OCRv4"
       }
+    },
+    {
+      "key": "uv_path",
+      "display": "UV Path (optional)",
+      "type": "input"
     }
   ],
   "language": {
